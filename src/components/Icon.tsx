@@ -6,11 +6,12 @@ import {
     Cancel01Icon,
     Delete02Icon,
     Home01Icon,
+    MinusSignIcon,
     NotificationIcon,
     Search01Icon,
     Settings01Icon,
     Tick02Icon,
-    UserIcon,
+    UserIcon
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react-native";
 
@@ -26,6 +27,7 @@ const icons = {
     close: Cancel01Icon,
     bell: NotificationIcon,
     settings: Settings01Icon,
+    minus: MinusSignIcon,
 } as const;
 
 export type IconName = keyof typeof icons;
