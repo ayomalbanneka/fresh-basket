@@ -1,0 +1,41 @@
+module.exports = {
+  content: ["./src/**/*.{js,jsx,ts,tsx}"],
+  presets: [require("nativewind/preset")],
+  theme: {
+    extend: {
+      colors: {
+        brand: { DEFAULT: "#2E7D4F", pressed: "#22603C", tint: "#EAF4EE" },
+        inverse: "#123524",
+        accent: { DEFAULT: "#C8472A", tint: "#FCEDE8" },
+        danger: { DEFAULT: "#B3261E", tint: "#FDECEA" },
+        warning: { DEFAULT: "#8A5A00", tint: "#FFF4DB" },
+        info: { DEFAULT: "#1F4F99", tint: "#E8F0FB" },
+        canvas: "#FFFFFF",
+        subtle: "#F6F8F6",
+        muted: "#EDF1EE",
+        disabled: "#DCE3DE",
+        line: { DEFAULT: "#DCE3DE", strong: "#8A968E" },
+        ink: { DEFAULT: "#17201B", secondary: "#5B6760", disabled: "#8A968E" },
+      },
+      borderRadius: { sm: "8px", md: "12px", lg: "16px", xl: "24px", full: "999px" },
+      fontFamily: {
+        "jakarta-regular": ["PlusJakartaSans_400Regular"],
+        "jakarta-medium": ["PlusJakartaSans_500Medium"],
+        "jakarta-semibold": ["PlusJakartaSans_600SemiBold"],
+        "jakarta-bold": ["PlusJakartaSans_700Bold"],
+        "jakarta-extrabold": ["PlusJakartaSans_800ExtraBold"],
+      },
+      fontSize: {
+        display: ["32px", { lineHeight: "40px", letterSpacing: "-0.32px" }],
+        h1: ["24px", { lineHeight: "32px", letterSpacing: "-0.12px" }],
+        h2: ["20px", { lineHeight: "28px" }],
+        h3: ["18px", { lineHeight: "24px" }],
+        "body-lg": ["16px", { lineHeight: "24px" }],
+        body: ["14px", { lineHeight: "20px" }],
+        caption: ["12px", { lineHeight: "16px" }],
+        overline: ["11px", { lineHeight: "16px", letterSpacing: "0.44px" }],
+      },
+    },
+  },
+  plugins: [],
+};
