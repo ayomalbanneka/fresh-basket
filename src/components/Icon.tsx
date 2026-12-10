@@ -5,11 +5,14 @@ import {
     ArrowRight01Icon,
     Cancel01Icon,
     Delete02Icon,
+    HeartIcon,
     Home01Icon,
+    Invoice01Icon,
     MinusSignIcon,
     NotificationIcon,
     Search01Icon,
     Settings01Icon,
+    ShoppingBag01Icon,
     Tick02Icon,
     UserIcon
 } from "@hugeicons/core-free-icons";
@@ -28,6 +31,9 @@ const icons = {
     bell: NotificationIcon,
     settings: Settings01Icon,
     minus: MinusSignIcon,
+    heart: HeartIcon,
+    bag: ShoppingBag01Icon,
+    receipt: Invoice01Icon,
 } as const;
 
 export type IconName = keyof typeof icons;
