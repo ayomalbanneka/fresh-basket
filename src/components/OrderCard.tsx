@@ -1,12 +1,11 @@
 import AppText from "@/components/AppText";
 import Icon from "@/components/Icon";
 import StatusPill from "@/components/StatusPills";
-import { art } from "@/data/art";
 import { statusLabels, type Order } from "@/data/orders";
-import { productById } from "@/data/products";
 import { colors } from "@/theme/colors";
 import { formatDate, formatPrice } from "@/utils/format";
-import { Image, Pressable, View } from "react-native";
+import { Pressable, View } from "react-native";
+import ProductImage from "./ProductImage";
 
 type Props = { order: Order; onPress?: () => void };
 
@@ -35,22 +34,14 @@ export default function OrderCard({ order, onPress }: Props) {
 
             <View className="flex-row items-center">
                 <View className="flex-1 flex-row gap-2">
-                    {thumbs.map((l) => {
-                        const product = productById(l.productId);
-                        if (!product) return null;
-                        return (
-                            <View
-                                key={l.productId}
-                                className="h-[44px] w-[44px] items-center justify-center rounded-md bg-subtle"
-                            >
-                                <Image
-                                    source={art[product.art]}
-                                    className="h-8 w-8"
-                                    resizeMode="contain"
-                                />
-                            </View>
-                        );
-                    })}
+                    {thumbs.map((l) => (
+                        <View
+                            key={l.productId}
+                            className="h-[44px] w-[44px] items-center justify-center rounded-md bg-subtle"
+                        >
+                            <ProductImage product={l} size={32} />
+                        </View>
+                    ))}
                 </View>
 
                 <View className="items-end">

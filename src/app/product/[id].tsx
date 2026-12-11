@@ -4,23 +4,23 @@ import CategoryChip from "@/components/CategoryChip";
 import FavouriteButton from "@/components/FavouriteButton";
 import Icon from "@/components/Icon";
 import IconButton from "@/components/IconButton";
+import ProductImage from "@/components/ProductImage";
 import QuantityStepper from "@/components/QuantityStepper";
-import { art } from "@/data/art";
-import { details } from "@/data/details";
-import { productById, type Product } from "@/data/products";
+import type { Product } from "@/data/products";
+import { useProductLookup, useProducts } from "@/hooks/useProducts";
 import { useShopStore } from "@/store/useShopStore";
 import { colors } from "@/theme/colors";
 import { formatPrice } from "@/utils/format";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { StarSolid } from "iconoir-react-native";
 import { useState } from "react";
-import { Image, ScrollView, View } from "react-native";
+import { ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 function DetailBody({ product }: { product: Product }) {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const detail = details[product.id] as (typeof details)[string] | undefined;
+  const sizes = product.sizes ?? [];
 
   const favourite = useShopStore((s) => s.favourites.includes(product.id));
   const toggleFavourite = useShopStore((s) => s.toggleFavourite);
@@ -28,7 +28,7 @@ function DetailBody({ product }: { product: Product }) {
 
   const [quantity, setQuantity] = useState(1);
   const [size, setSize] = useState(
-    detail?.sizes.includes(product.unit) ? product.unit : detail?.sizes[0],
+    sizes.includes(product.unit) ? product.unit : sizes[0],
   );
   const [added, setAdded] = useState(false);
 
@@ -59,11 +59,7 @@ function DetailBody({ product }: { product: Product }) {
             />
           </View>
           <View className="flex-1 items-center justify-center">
-            <Image
-              source={art[product.art]}
-              className="h-[184px] w-[184px]"
-              resizeMode="contain"
-            />
+            <ProductImage product={product} size={184} />
           </View>
         </View>
 
@@ -77,31 +73,34 @@ function DetailBody({ product }: { product: Product }) {
             </AppText>
           </View>
 
-          {detail ? (
-            <>
-              <View className="flex-row items-center gap-2">
-                <StarSolid width={16} height={16} color={colors.warning} />
-                <AppText tone="secondary">
-                  {detail.rating} ({detail.reviews} reviews) · {detail.tags.join(" · ")}
-                </AppText>
-              </View>
+          {product.rating !== undefined ? (
+            <View className="flex-row items-center gap-2">
+              <StarSolid width={16} height={16} color={colors.warning} />
+              <AppText tone="secondary">
+                {product.rating.toFixed(1)} ({product.reviews ?? 0} reviews)
+                {product.tags?.length ? ` · ${product.tags.join(" · ")}` : ""}
+              </AppText>
+            </View>
+          ) : null}
 
-              <View className="gap-2">
-                <AppText variant="bodyStrong">Size</AppText>
-                <View className="flex-row flex-wrap gap-2">
-                  {detail.sizes.map((s) => (
-                    <CategoryChip
-                      key={s}
-                      label={s}
-                      selected={s === size}
-                      onPress={() => setSize(s)}
-                    />
-                  ))}
-                </View>
+          {sizes.length > 0 ? (
+            <View className="gap-2">
+              <AppText variant="bodyStrong">Size</AppText>
+              <View className="flex-row flex-wrap gap-2">
+                {sizes.map((s) => (
+                  <CategoryChip
+                    key={s}
+                    label={s}
+                    selected={s === size}
+                    onPress={() => setSize(s)}
+                  />
+                ))}
               </View>
+            </View>
+          ) : null}
 
-              <AppText tone="secondary">{detail.description}</AppText>
-            </>
+          {product.description ? (
+            <AppText tone="secondary">{product.description}</AppText>
           ) : null}
 
           <View className="h-[44px] flex-row items-center gap-2 rounded-md bg-brand-tint px-3">
@@ -136,7 +135,11 @@ function DetailBody({ product }: { product: Product }) {
 
 export default function ProductDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const { isPending } = useProducts();
+  const productById = useProductLookup();
   const product = productById(id);
+
+  if (isPending) return <View className="flex-1 bg-canvas" />;
 
   if (!product) {
     return (

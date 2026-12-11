@@ -6,13 +6,15 @@ import ProductTile from "@/components/ProductTile";
 import PromoBanner from "@/components/PromoBanner";
 import SearchBar from "@/components/SearchBar";
 import SectionHeader from "@/components/SectionHeader";
-import { categories, groupOf, products, type Category } from "@/data/products";
+import { categories, Category, groupOf } from "@/data/products";
+import { useCatalog } from "@/hooks/useProducts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function Home() {
+  const products = useCatalog();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const [category, setCategory] = useState<Category>("Fruit");
@@ -27,7 +29,7 @@ export default function Home() {
       contentContainerStyle={{ paddingTop: insets.top }}
     >
       <LocationBar address="Home · 24 Garden Lane" />
-      <SearchBar />
+      <SearchBar onPress={() => router.push("/search")} />
       <PromoBanner headline="Free delivery on your first order" code="FRESH10" />
 
       <ScrollView

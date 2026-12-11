@@ -1,8 +1,9 @@
-import { productById } from "@/data/products";
+import { useProductLookup } from "@/hooks/useProducts";
 import { selectCartCount, useShopStore } from "@/store/useShopStore";
 import { promoCodes, summarise } from "@/utils/pricing";
 
 export function useCartSummary() {
+  const productById = useProductLookup();
   const cart = useShopStore((s) => s.cart);
   const promo = useShopStore((s) => s.promo);
   const count = useShopStore(selectCartCount);

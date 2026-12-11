@@ -45,6 +45,8 @@ export default function Checkout() {
         const id = `FB-${Math.max(20418, ...orders.map((o) => Number(o.id.replace("FB-", "")))) + 1
             }`;
 
+        const now = Date.now();
+
         placeOrder({
             id,
             status: "placed",
@@ -54,6 +56,8 @@ export default function Checkout() {
                 unit: product.unit,
                 price: product.price,
                 quantity,
+                art: product.art,
+                image: product.image,
             })),
             itemCount: count,
             subtotal,
@@ -64,8 +68,9 @@ export default function Checkout() {
             payment: payment.title,
             slot: slot.label,
             eta: slot.eta,
-            address: `${deliveryAddress.label}, ${deliveryAddress.line}`,
-            placedAt: Date.now(),
+            address: deliveryAddress.line,
+            placedAt: now,
+            history: { placed: now },
         });
 
         router.replace({ pathname: "/order-confirmation", params: { id } });

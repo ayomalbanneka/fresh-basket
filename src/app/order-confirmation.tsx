@@ -46,7 +46,9 @@ export default function OrderConfirmation() {
                 style={{ paddingBottom: Math.max(insets.bottom, 16) + 8 }}
                 className="gap-2 px-4"
             >
-                <Button label="Track order" onPress={() => router.navigate("/orders")} />
+                <Button label="Track order"
+                    onPress={() => router.replace({ pathname: "/order/[id]", params: { id } })}
+                />
                 <Button
                     label="Continue shopping"
                     variant="ghost"

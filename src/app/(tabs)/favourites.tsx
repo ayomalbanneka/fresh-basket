@@ -3,7 +3,8 @@ import EmptyState from "@/components/EmptyState";
 import ProductGrid from "@/components/ProductGrid";
 import TitleBar from "@/components/TitleBar";
 import Toast from "@/components/Toast";
-import { productById, type Product } from "@/data/products";
+import { type Product } from "@/data/products";
+import { useProductLookup } from "@/hooks/useProducts";
 import { useShopStore } from "@/store/useShopStore";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
@@ -15,6 +16,8 @@ type Removed = { id: string; index: number; name: string };
 export default function Favourites() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
+
+    const productById = useProductLookup();
 
   const favouriteIds = useShopStore((s) => s.favourites);
   const toggleFavourite = useShopStore((s) => s.toggleFavourite);

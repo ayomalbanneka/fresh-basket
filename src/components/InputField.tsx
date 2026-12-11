@@ -1,14 +1,16 @@
 import { colors } from "@/theme/colors";
-import { useState } from "react";
+import { useState, type ComponentRef, type Ref } from "react";
 import { TextInput, TextInputProps, View } from "react-native";
 import AppText from "./AppText";
 
+export type InputRef = ComponentRef<typeof TextInput>;
 
 type Props = TextInputProps & {
     label: string;
     error?: string;
     disabled?: boolean;
     className?: string;
+    inputRef?: Ref<InputRef>;
 }
 
 export default function InputField({
@@ -18,6 +20,7 @@ export default function InputField({
     className = "",
     onFocus,
     onBlur,
+    inputRef,
     ...rest
 }: Props) {
     const [focused, setFocused] = useState(false);
@@ -39,6 +42,7 @@ export default function InputField({
             <View className={`h-[52px] justify-center rounded-md px-4 ${box}`}>
                 <TextInput
                     {...rest}
+                    ref={inputRef}
                     editable={!disabled}
                     placeholderTextColor={
                         disabled ? colors.inkDisabled : colors.inkSecondary

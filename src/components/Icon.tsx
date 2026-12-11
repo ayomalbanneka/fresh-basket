@@ -4,14 +4,18 @@ import {
     ArrowDown01Icon,
     ArrowLeft01Icon,
     ArrowRight01Icon,
+    ArrowUpLeft01Icon,
     Cancel01Icon,
+    Clock01Icon,
     CreditCardIcon,
     Delete02Icon,
     DeliveryTruck01Icon,
     HeartIcon,
+    HelpCircleIcon,
     Home01Icon,
     Invoice01Icon,
     Location01Icon,
+    Logout01Icon,
     MinusSignIcon,
     NotificationIcon,
     Payment01Icon,
@@ -21,7 +25,8 @@ import {
     SlidersHorizontalIcon,
     Tag01Icon,
     Tick02Icon,
-    UserIcon
+    UserIcon,
+    WifiOff01Icon
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react-native";
 
@@ -48,6 +53,11 @@ const icons = {
     tag: Tag01Icon,
     card: CreditCardIcon,
     cash: Payment01Icon,
+    logout: Logout01Icon,
+    help: HelpCircleIcon,
+    clock: Clock01Icon,
+    upLeft: ArrowUpLeft01Icon,
+      wifiOff: WifiOff01Icon,
 } as const;
 
 export type IconName = keyof typeof icons;

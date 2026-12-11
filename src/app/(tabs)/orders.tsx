@@ -54,7 +54,17 @@ export default function Orders() {
           </View>
 
           {shown.length > 0 ? (
-            shown.map((o) => <OrderCard key={o.id} order={o} />)
+            shown.map((o) => (
+
+              <OrderCard
+                key={o.id}
+                order={o}
+                onPress={() =>
+                  router.push({ pathname: "/order/[id]", params: { id: o.id } })
+                }
+              />
+            )
+            )
           ) : (
             <AppText tone="secondary">No {filter.toLowerCase()} orders.</AppText>
           )}
