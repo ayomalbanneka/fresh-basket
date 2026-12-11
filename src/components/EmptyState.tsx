@@ -2,11 +2,13 @@ import AppText from "@/components/AppText";
 import Button from "@/components/Button";
 import Icon, { type IconName } from "@/components/Icon";
 import { colors } from "@/theme/colors";
+import type { ReactNode } from "react";
 import { View } from "react-native";
 
 type Props = {
   icon: IconName;
-  tone: "brand" | "accent";
+  tone: "brand" | "accent" | "neutral" | "danger";
+  children?: ReactNode;
   title: string;
   description: string;
   actionLabel: string;
@@ -17,6 +19,8 @@ type Props = {
 const looks = {
   brand: { circle: "bg-brand-tint", icon: colors.brandDark },
   accent: { circle: "bg-accent-tint", icon: colors.accent },
+  neutral: { circle: "bg-muted", icon: colors.inkSecondary },
+  danger: { circle: "bg-danger-tint", icon: colors.danger },
 } as const;
 
 export default function EmptyState({

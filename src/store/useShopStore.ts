@@ -1,4 +1,5 @@
-import { Order, seedOrders } from "@/data/orders";
+import { statusFlow, type Order } from "@/data/orders";
+import { seedRecents } from "@/data/search";
 import { create } from "zustand";
 
 type ShopState = {
@@ -16,12 +17,17 @@ type ShopState = {
   orders: Order[];
   setPromo: (code: string | null) => void;
   placeOrder: (order: Order) => void;
+  advanceOrder: (id: string) => void;
+  recentSearches: string[];
+  addRecent: (term: string) => void;
+  removeRecent: (term: string) => void;
+  clearRecents: () => void;
 };
 
 export const useShopStore = create<ShopState>((set) => ({
   cart: {},
   promo: null,
-  orders: seedOrders,
+  orders: [],
 
   setPromo: (code) => set({ promo: code }),
 
@@ -80,6 +86,31 @@ export const useShopStore = create<ShopState>((set) => ({
       entries.splice(index, 0, [id, qty]);
       return { cart: Object.fromEntries(entries) };
     }),
+
+  advanceOrder: (id) =>
+    set((s) => ({
+      orders: s.orders.map((o) => {
+        if (o.id !== id) return o;
+        const next = statusFlow[statusFlow.indexOf(o.status) + 1];
+        if (!next) return o;
+        return { ...o, status: next, history: { ...o.history, [next]: Date.now() } };
+      }),
+    })),
+
+  recentSearches: seedRecents,
+
+  addRecent: (term) =>
+    set((s) => ({
+      recentSearches: [
+        term,
+        ...s.recentSearches.filter((r) => r.toLowerCase() !== term.toLowerCase()),
+      ].slice(0, 8),
+    })),
+
+  removeRecent: (term) =>
+    set((s) => ({ recentSearches: s.recentSearches.filter((r) => r !== term) })),
+
+  clearRecents: () => set({ recentSearches: [] }),
 }));
 
 export const selectCartCount = (s: ShopState) =>

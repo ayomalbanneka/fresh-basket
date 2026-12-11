@@ -6,8 +6,11 @@ import Icon from "@/components/Icon";
 import PaymentOption from "@/components/PaymentOption";
 import { Row } from "@/components/PriceSummary";
 import TopBar from "@/components/TopBar";
-import { deliveryAddress, payments, slots } from "@/data/checkout";
+import { payments, slots } from "@/data/checkout";
+import { useAddresses } from "@/hooks/useAddresses";
 import { useCartSummary } from "@/hooks/useCartSummary";
+import { flushShopSync } from "@/hooks/useShopSync";
+import { fetchOrder, orderErrorMessage, placeOrderRemote } from "@/services/orders";
 import { useShopStore } from "@/store/useShopStore";
 import { colors } from "@/theme/colors";
 import { formatPrice } from "@/utils/format";
@@ -30,45 +33,45 @@ export default function Checkout() {
     const router = useRouter();
 
     const placeOrder = useShopStore((s) => s.placeOrder);
-    const orderCount = useShopStore((s) => s.orders.length);
     const { lines, count, subtotal, delivery, discount, total, promo } =
         useCartSummary();
 
     const [slotId, setSlotId] = useState<string>(slots[0].id);
     const [paymentId, setPaymentId] = useState<string>(payments[0].id);
+    const [placing, setPlacing] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+    const { data: addresses = [] } = useAddresses();
+    const [addressId, setAddressId] = useState<string | null>(null);
+    const [changing, setChanging] = useState(false);
+    const address =
+        addresses.find((a) => a.id === addressId) ??
+        addresses.find((a) => a.isDefault) ??
+        addresses[0];
 
     const slot = slots.find((s) => s.id === slotId) ?? slots[0];
     const payment = payments.find((p) => p.id === paymentId) ?? payments[0];
-    const orders = useShopStore((s) => s.orders);
 
-    const onPlaceOrder = () => {
-        const id = `FB-${Math.max(20418, ...orders.map((o) => Number(o.id.replace("FB-", "")))) + 1
-            }`;
 
-        placeOrder({
-            id,
-            status: "placed",
-            lines: lines.map(({ product, quantity }) => ({
-                productId: product.id,
-                name: product.name,
-                unit: product.unit,
-                price: product.price,
-                quantity,
-            })),
-            itemCount: count,
-            subtotal,
-            delivery,
-            discount,
-            promoCode: promo,
-            total,
-            payment: payment.title,
-            slot: slot.label,
-            eta: slot.eta,
-            address: `${deliveryAddress.label}, ${deliveryAddress.line}`,
-            placedAt: Date.now(),
-        });
-
-        router.replace({ pathname: "/order-confirmation", params: { id } });
+    const onPlaceOrder = async () => {
+        if (placing || !address) return;
+        setPlacing(true);
+        setError(null);
+        try {
+            await flushShopSync();
+            const id = await placeOrderRemote({
+                slot: slot.label,
+                eta: slot.eta,
+                payment: payment.title,
+                address: address.line,
+                promo,
+            });
+            const order = await fetchOrder(id);
+            placeOrder(order);
+            router.replace({ pathname: "/order-confirmation", params: { id } });
+        } catch (e) {
+            setError(orderErrorMessage(e));
+            setPlacing(false);
+        }
     };
 
     return (
@@ -80,26 +83,65 @@ export default function Checkout() {
 
             <ScrollView contentContainerClassName="gap-4 px-4 pb-6 pt-2">
                 <Section title="Delivery address">
-                    <View className="h-[78px] flex-row items-center gap-3 rounded-lg border border-line bg-canvas px-4">
-                        <View className="h-[44px] w-[44px] items-center justify-center rounded-md bg-brand-tint">
-                            <Icon name="pin" size={22} color={colors.brandDark} />
+                    {address ? (
+                        <View className="h-[78px] flex-row items-center gap-3 rounded-lg border border-line bg-canvas px-4">
+                            <View className="h-[44px] w-[44px] items-center justify-center rounded-md bg-brand-tint">
+                                <Icon name="pin" size={22} color={colors.brandDark} />
+                            </View>
+                            <View className="flex-1">
+                                <AppText variant="bodyStrong">{address.label}</AppText>
+                                <AppText tone="secondary" numberOfLines={1}>
+                                    {address.line}
+                                </AppText>
+                            </View>
+                            <Pressable
+                                onPress={() => setChanging((c) => !c)}
+                                accessibilityRole="button"
+                                accessibilityLabel="Change delivery address"
+                                className="h-[44px] justify-center pl-2"
+                            >
+                                <AppText variant="bodyStrong" tone="brand">
+                                    {changing ? "Done" : "Change"}
+                                </AppText>
+                            </Pressable>
                         </View>
-                        <View className="flex-1">
-                            <AppText variant="bodyStrong">{deliveryAddress.label}</AppText>
-                            <AppText tone="secondary" numberOfLines={1}>
-                                {deliveryAddress.line}
-                            </AppText>
-                        </View>
+                    ) : (
                         <Pressable
+                            onPress={() =>
+                                router.push({ pathname: "/address/[id]", params: { id: "new" } })
+                            }
                             accessibilityRole="button"
-                            accessibilityLabel="Change delivery address"
-                            className="h-[44px] justify-center pl-2"
+                            className="h-[78px] flex-row items-center gap-3 rounded-lg border border-dashed border-brand bg-brand-tint px-4"
                         >
+                            <Icon name="plus" size={22} color={colors.brandDark} />
                             <AppText variant="bodyStrong" tone="brand">
-                                Change
+                                Add a delivery address
                             </AppText>
                         </Pressable>
-                    </View>
+                    )}
+
+                    {changing ? (
+                        <View className="gap-2">
+                            {addresses.map((a) => (
+                                <PaymentOption
+                                    key={a.id}
+                                    icon="pin"
+                                    title={a.label}
+                                    subtitle={a.line}
+                                    selected={a.id === address?.id}
+                                    onPress={() => {
+                                        setAddressId(a.id);
+                                        setChanging(false);
+                                    }}
+                                />
+                            ))}
+                            <Button
+                                label="Manage addresses"
+                                variant="ghost"
+                                onPress={() => router.push("/addresses")}
+                            />
+                        </View>
+                    ) : null}
                 </Section>
 
                 <Section title="Delivery time">
@@ -148,6 +190,7 @@ export default function Checkout() {
                         ) : null}
                     </View>
                 </Section>
+                {error ? <AppText tone="danger">{error}</AppText> : null}
             </ScrollView>
 
             <BottomBar>
@@ -160,7 +203,8 @@ export default function Checkout() {
                 <Button
                     label="Place order"
                     onPress={onPlaceOrder}
-                    disabled={lines.length === 0}
+                    loading={placing}
+                    disabled={lines.length === 0 || placing}
                     className="flex-1"
                 />
             </BottomBar>

@@ -1,8 +1,3 @@
-export const deliveryAddress = {
-  label: "Home",
-  line: "24 Garden Lane, Apt 3B",
-};
-
 export type Slot = { id: string; label: string; eta: string };
 
 export const slots: Slot[] = [

@@ -2,13 +2,13 @@ import AppText from "@/components/AppText";
 import Icon from "@/components/Icon";
 import { Pressable, View } from "react-native";
 
-type Props = { count: number; sortLabel: string; onPressSort?: () => void };
+type Props = { count: number; sortLabel: string; label?: string; onPressSort?: () => void };
 
-export default function ResultBar({ count, sortLabel, onPressSort }: Props) {
+export default function ResultBar({ count, sortLabel, label, onPressSort }: Props) {
   return (
     <View className="h-6 flex-row items-center justify-between">
       <AppText tone="secondary">
-        {count} {count === 1 ? "item" : "items"}
+        {label ?? `${count} ${count === 1 ? "item" : "items"}`}
       </AppText>
 
       <Pressable

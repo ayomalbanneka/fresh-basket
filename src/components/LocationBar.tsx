@@ -15,18 +15,21 @@ export default function LocationBar({
   onPressBell,
 }: Props) {
   return (
-    <View className="h-[56px] flex-row items-center justify-between">
+    <View className="h-[56px] flex-row items-center justify-between gap-3">
       <Pressable
         onPress={onPressAddress}
         accessibilityRole="button"
         accessibilityLabel="Change delivery address"
+        className="flex-1"
       >
         <AppText variant="caption" tone="secondary">
           Deliver to
         </AppText>
         <View className="flex-row items-center gap-1">
           <Icon name="pin" size={16} color={colors.brand} />
-          <AppText variant="bodyStrong">{address}</AppText>
+          <AppText variant="bodyStrong" numberOfLines={1} className="shrink">
+            {address}
+          </AppText>
           <Icon name="chevDown" size={16} />
         </View>
       </Pressable>

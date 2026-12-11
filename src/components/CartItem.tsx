@@ -1,12 +1,12 @@
 import AppText from "@/components/AppText";
 import Icon from "@/components/Icon";
 import QuantityStepper from "@/components/QuantityStepper";
-import { art } from "@/data/art";
 import type { Product } from "@/data/products";
 import { colors } from "@/theme/colors";
 import { formatPrice } from "@/utils/format";
-import { Image, Pressable, View } from "react-native";
+import { Pressable, View } from "react-native";
 import ReanimatedSwipeable from "react-native-gesture-handler/ReanimatedSwipeable";
+import ProductImage from "./ProductImage";
 
 type Props = {
     product: Product;
@@ -45,11 +45,7 @@ export default function CartItem({
         >
             <View className="h-[104px] flex-row items-center gap-3 rounded-lg border border-line bg-canvas p-3">
                 <View className="h-[80px] w-[80px] items-center justify-center rounded-md bg-subtle">
-                    <Image
-                        source={art[product.art]}
-                        className="h-12 w-12"
-                        resizeMode="contain"
-                    />
+                    <ProductImage product={product} size={48} />
                 </View>
 
                 <View className="flex-1 gap-1">
