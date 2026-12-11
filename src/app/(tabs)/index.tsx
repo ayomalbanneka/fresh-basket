@@ -1,22 +1,76 @@
+import AppText from "@/components/AppText";
+import CategoryChip from "@/components/CategoryChip";
+import LocationBar from "@/components/LocationBar";
+import ProductGrid from "@/components/ProductGrid";
 import ProductTile from "@/components/ProductTile";
-import { products } from "@/data/products";
-import { ScrollView, View, useWindowDimensions } from "react-native";
+import PromoBanner from "@/components/PromoBanner";
+import SearchBar from "@/components/SearchBar";
+import SectionHeader from "@/components/SectionHeader";
+import { categories, groupOf, products, type Category } from "@/data/products";
+import { useRouter } from "expo-router";
+import { useState } from "react";
+import { ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function Home() {
-    const insets = useSafeAreaInsets();
-    const { width } = useWindowDimensions();
-    const cardWidth = (width - 32 - 12) / 2; // 16px margins, 12px gap
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const [category, setCategory] = useState<Category>("Fruit");
 
-    return (
-        <View style={{ paddingTop: insets.top }} className="flex-1 bg-canvas">
-            <ScrollView contentContainerClassName="flex-row flex-wrap gap-3 p-4">
-                {products.map((p) => (
-                    <View key={p.id} style={{ width: cardWidth }}>
-                        <ProductTile product={p} />
-                    </View>
-                ))}
-            </ScrollView>
-        </View>
-    );
+  const featured = products.filter((p) => p.category === category);
+  const recommended = products.filter((p) => p.category !== category);
+
+  return (
+    <ScrollView
+      className="flex-1 bg-canvas"
+      contentContainerClassName="gap-4 px-4 pb-6"
+      contentContainerStyle={{ paddingTop: insets.top }}
+    >
+      <LocationBar address="Home · 24 Garden Lane" />
+      <SearchBar />
+      <PromoBanner headline="Free delivery on your first order" code="FRESH10" />
+
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        className="-mx-4"
+        contentContainerClassName="gap-2 px-4"
+      >
+        {categories.map((c) => (
+          <CategoryChip
+            key={c}
+            label={c}
+            selected={c === category}
+            onPress={() => setCategory(c)}
+          />
+        ))}
+      </ScrollView>
+
+      <SectionHeader
+        title="Featured"
+        onSeeAll={() =>
+          router.push({ pathname: "/products", params: { group: groupOf(category).id } })
+        }
+      />
+      {featured.length > 0 ? (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          className="-mx-4"
+          contentContainerClassName="gap-3 px-4"
+        >
+          {featured.map((p) => (
+            <View key={p.id} className="w-[173px]">
+              <ProductTile product={p} />
+            </View>
+          ))}
+        </ScrollView>
+      ) : (
+        <AppText tone="secondary">Nothing in {category} yet.</AppText>
+      )}
+
+      <SectionHeader title="Recommended" />
+      <ProductGrid items={recommended} />
+    </ScrollView>
+  );
 }

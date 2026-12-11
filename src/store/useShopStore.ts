@@ -1,3 +1,4 @@
+import { Order, seedOrders } from "@/data/orders";
 import { create } from "zustand";
 
 type ShopState = {
@@ -7,14 +8,33 @@ type ShopState = {
   decrease: (id: string) => void;
   remove: (id: string) => void;
   toggleFavourite: (id: string) => void;
+  addMany: (id: string, qty: number) => void;
+  restoreFavourite: (id: string, index: number) => void;
+  setCart: (cart: Record<string, number>) => void;
+  restoreLine: (id: string, qty: number, index: number) => void;
+  promo: string | null;
+  orders: Order[];
+  setPromo: (code: string | null) => void;
+  placeOrder: (order: Order) => void;
 };
 
 export const useShopStore = create<ShopState>((set) => ({
   cart: {},
+  promo: null,
+  orders: seedOrders,
+
+  setPromo: (code) => set({ promo: code }),
+
+  placeOrder: (order) =>
+    set((s) => ({ orders: [order, ...s.orders], cart: {}, promo: null })),
+
   favourites: [],
 
   increase: (id) =>
     set((s) => ({ cart: { ...s.cart, [id]: (s.cart[id] ?? 0) + 1 } })),
+
+  addMany: (id, qty) =>
+    set((s) => ({ cart: { ...s.cart, [id]: (s.cart[id] ?? 0) + qty } })),
 
   decrease: (id) =>
     set((s) => {
@@ -37,6 +57,29 @@ export const useShopStore = create<ShopState>((set) => ({
         ? s.favourites.filter((f) => f !== id)
         : [...s.favourites, id],
     })),
+
+  restoreFavourite: (id, index) =>
+    set((s) =>
+      s.favourites.includes(id)
+        ? s
+        : {
+          favourites: [
+            ...s.favourites.slice(0, index),
+            id,
+            ...s.favourites.slice(index),
+          ],
+        },
+    ),
+
+  setCart: (cart) => set({ cart }),
+
+  restoreLine: (id, qty, index) =>
+    set((s) => {
+      if (id in s.cart) return s;
+      const entries = Object.entries(s.cart);
+      entries.splice(index, 0, [id, qty]);
+      return { cart: Object.fromEntries(entries) };
+    }),
 }));
 
 export const selectCartCount = (s: ShopState) =>

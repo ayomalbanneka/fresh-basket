@@ -7,7 +7,8 @@ type Props = {
   quantity: number;
   onIncrease: () => void;
   onDecrease: () => void;
-  onRemove: () => void;
+  onRemove?: () => void;
+  removeAtOne?: boolean;
   className?: string;
 };
 
@@ -16,9 +17,10 @@ export default function QuantityStepper({
   onIncrease,
   onDecrease,
   onRemove,
+  removeAtOne = true,
   className = "",
 }: Props) {
-  const isOne = quantity <= 1;
+  const isOne = removeAtOne && quantity <= 1;
 
   return (
     <View

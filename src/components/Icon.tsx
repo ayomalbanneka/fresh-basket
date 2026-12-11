@@ -2,17 +2,24 @@ import { colors } from "@/theme/colors";
 import {
     Add01Icon,
     ArrowDown01Icon,
+    ArrowLeft01Icon,
     ArrowRight01Icon,
     Cancel01Icon,
+    CreditCardIcon,
     Delete02Icon,
+    DeliveryTruck01Icon,
     HeartIcon,
     Home01Icon,
     Invoice01Icon,
+    Location01Icon,
     MinusSignIcon,
     NotificationIcon,
+    Payment01Icon,
     Search01Icon,
     Settings01Icon,
     ShoppingBag01Icon,
+    SlidersHorizontalIcon,
+    Tag01Icon,
     Tick02Icon,
     UserIcon
 } from "@hugeicons/core-free-icons";
@@ -34,6 +41,13 @@ const icons = {
     heart: HeartIcon,
     bag: ShoppingBag01Icon,
     receipt: Invoice01Icon,
+    pin: Location01Icon,
+    chevLeft: ArrowLeft01Icon,
+    sliders: SlidersHorizontalIcon,
+    truck: DeliveryTruck01Icon,
+    tag: Tag01Icon,
+    card: CreditCardIcon,
+    cash: Payment01Icon,
 } as const;
 
 export type IconName = keyof typeof icons;
