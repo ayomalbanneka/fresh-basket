@@ -1,23 +1,23 @@
 import AppText from "@/components/AppText";
-import Icon, { type IconName } from "@/components/Icon";
+import Icon from "@/components/Icon";
 import ListRow from "@/components/ListRow";
 import TitleBar from "@/components/TitleBar";
-import { initials, user } from "@/data/user";
+import { initials } from "@/data/user";
+import { useAddresses } from "@/hooks/useAddresses";
 import { signOutUser } from "@/services/auth";
+import { useAppStore } from "@/store/useAppStore";
 import { colors } from "@/theme/colors";
+import { useRouter } from "expo-router";
 import { Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-const rows: { icon: IconName; label: string; value?: string }[] = [
-  { icon: "pin", label: "Addresses", value: "2 saved" },
-  { icon: "card", label: "Payment methods", value: "Visa 4417" },
-  { icon: "bell", label: "Notifications" },
-  { icon: "sliders", label: "Preferences" },
-  { icon: "help", label: "Help & support" },
-];
-
 export default function Profile() {
   const insets = useSafeAreaInsets();
+  const router = useRouter();
+  const user = useAppStore((s) => s.user);
+  const { data: addresses } = useAddresses();
+
+  if (!user) return null;
 
   return (
     <View style={{ paddingTop: insets.top }} className="flex-1 bg-canvas">
@@ -39,6 +39,7 @@ export default function Profile() {
             </AppText>
           </View>
           <Pressable
+            onPress={() => router.push("/edit-profile")}
             accessibilityRole="button"
             accessibilityLabel="Edit profile"
             className="h-[44px] justify-center pl-2"
@@ -50,9 +51,16 @@ export default function Profile() {
         </View>
 
         <View>
-          {rows.map((r) => (
-            <ListRow key={r.label} icon={r.icon} label={r.label} value={r.value} />
-          ))}
+          <ListRow
+            icon="pin"
+            label="Addresses"
+            value={addresses ? `${addresses.length} saved` : undefined}
+            onPress={() => router.push("/addresses")}
+          />
+          <ListRow icon="card" label="Payment methods" value="Visa 4417" />
+          <ListRow icon="bell" label="Notifications" />
+          <ListRow icon="sliders" label="Preferences" />
+          <ListRow icon="help" label="Help & support" />
         </View>
 
         <Pressable

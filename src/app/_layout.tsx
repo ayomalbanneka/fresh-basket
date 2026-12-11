@@ -1,4 +1,5 @@
 import { useAuthSession } from "@/hooks/useAuthSession";
+import { useShopSync } from "@/hooks/useShopSync";
 import { queryClient } from "@/lib/queryClient";
 import { selectSignedIn, useAppStore } from "@/store/useAppStore";
 import {
@@ -21,6 +22,8 @@ SplashScreen.preventAutoHideAsync();
 export default function RootLayout() {
   const signedIn = useAppStore(selectSignedIn);
   const authReady = useAuthSession();
+
+  useShopSync();
 
   const [loaded] = useFonts({
     PlusJakartaSans_400Regular,
@@ -61,6 +64,9 @@ export default function RootLayout() {
             <Stack.Screen name="order-confirmation" options={{ animation: "fade" }} />
             <Stack.Screen name="order/[id]" />
             <Stack.Screen name="search" options={{ animation: "fade" }} />
+            <Stack.Screen name="addresses" />
+            <Stack.Screen name="address/[id]" />
+            <Stack.Screen name="edit-profile" />
           </Stack.Protected>
         </Stack>
       </QueryClientProvider>

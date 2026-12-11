@@ -1,4 +1,4 @@
-import { seedOrders, statusFlow, type Order } from "@/data/orders";
+import { statusFlow, type Order } from "@/data/orders";
 import { seedRecents } from "@/data/search";
 import { create } from "zustand";
 
@@ -27,7 +27,7 @@ type ShopState = {
 export const useShopStore = create<ShopState>((set) => ({
   cart: {},
   promo: null,
-  orders: seedOrders,
+  orders: [],
 
   setPromo: (code) => set({ promo: code }),
 

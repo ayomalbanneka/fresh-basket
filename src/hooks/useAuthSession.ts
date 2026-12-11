@@ -1,5 +1,6 @@
-import { seedOrders } from "@/data/orders";
 import { seedRecents } from "@/data/search";
+import { pauseShopSync } from "@/hooks/useShopSync";
+import { queryClient } from "@/lib/queryClient";
 import { supabase } from "@/lib/Supabase";
 import { toAppUser } from "@/services/auth";
 import { useAppStore } from "@/store/useAppStore";
@@ -12,13 +13,24 @@ const resetShopData = () =>
     favourites: [],
     promo: null,
     recentSearches: seedRecents,
-    orders: seedOrders,
+    orders: [],
   });
 
 // Returns true once the saved session (if any) has been looked up.
 export function useAuthSession() {
   const setUser = useAppStore((s) => s.setUser);
   const [ready, setReady] = useState(false);
+
+  const resetShopData = () => {
+    pauseShopSync();
+    useShopStore.setState({
+      cart: {},
+      favourites: [],
+      promo: null,
+      recentSearches: seedRecents,
+      orders: [],
+    });
+  };
 
   useEffect(() => {
     let active = true;
@@ -31,7 +43,10 @@ export function useAuthSession() {
 
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
       setUser(session ? toAppUser(session.user) : null);
-      if (event === "SIGNED_OUT") resetShopData();
+      if (event === "SIGNED_OUT") {
+        resetShopData();
+        queryClient.removeQueries({ queryKey: ["addresses"] });
+      }
     });
 
     return () => {

@@ -12,9 +12,12 @@ const nameFromEmail = (email: string) => {
 export function toAppUser(user: User): AppUser {
   const email = user.email ?? "";
   const saved = user.user_metadata?.full_name;
+
   return {
+    id: user.id,
     name: typeof saved === "string" && saved.trim() ? saved : nameFromEmail(email),
     email,
+
   };
 }
 
@@ -68,6 +71,13 @@ export async function signUpWithEmail(
     };
   }
   return { ok: true };
+}
+
+export async function updateFullName(name: string): Promise<AuthResult> {
+  const { error } = await supabase.auth.updateUser({
+    data: { full_name: name.trim() },
+  });
+  return error ? { ok: false, message: explain(error) } : { ok: true };
 }
 
 export const signOutUser = () => supabase.auth.signOut();

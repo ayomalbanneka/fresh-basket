@@ -11,4 +11,4 @@ export const initials = (name: string) =>
     .slice(0, 2)
     .toUpperCase();
 
-export type AppUser = { name: string; email: string };
+export type AppUser = { id: string, name: string; email: string };

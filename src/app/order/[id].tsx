@@ -6,6 +6,7 @@ import ProductImage from "@/components/ProductImage";
 import TimelineStep, { type StepState } from "@/components/TimeStep";
 import TopBar from "@/components/TopBar";
 import { statusFlow, statusLabels, type Order } from "@/data/orders";
+import { advanceOrderRemote, fetchOrder } from "@/services/orders";
 import { useShopStore } from "@/store/useShopStore";
 import { colors } from "@/theme/colors";
 import { formatPrice, formatStamp } from "@/utils/format";
@@ -74,7 +75,6 @@ function etaCard(order: Order, window: string, day: string) {
 function DetailBody({ order }: { order: Order }) {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const advance = useShopStore((s) => s.advanceOrder);
 
   // order.eta looks like "today, 6:00 to 8:00 PM" (set in data/checkout.ts)
   const [day, window] = order.eta.split(", ");
@@ -145,7 +145,13 @@ function DetailBody({ order }: { order: Order }) {
           <Button
             label="Advance status (dev only)"
             variant="ghost"
-            onPress={() => advance(order.id)}
+            onPress={async () => {
+              await advanceOrderRemote(order.id);
+              const fresh = await fetchOrder(order.id);
+              useShopStore.setState((s) => ({
+                orders: s.orders.map((o) => (o.id === fresh.id ? fresh : o)),
+              }));
+            }}
           />
         ) : null}
       </ScrollView>
