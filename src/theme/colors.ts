@@ -10,4 +10,5 @@ export const colors = {
   danger: "#B3261E",
   accent: "#C8472A",
   warning: "#8A5A00",
+  brandTint: "#EAF4EE",
 } as const;

@@ -59,7 +59,13 @@ export default function Button({
                     color={variant === "primary" ? colors.white : colors.brandDark}
                 />
             ) : (
-                <AppText variant="button" tone={tone}>
+                <AppText 
+                variant="button" 
+                tone={tone}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.8}
+                >
                     {label}
                 </AppText>
             )}
