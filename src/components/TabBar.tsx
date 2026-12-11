@@ -55,27 +55,26 @@ export default function TabBar({
                         accessibilityRole="tab"
                         accessibilityLabel={tab.label}
                         accessibilityState={{ selected: focused }}
-                        style={focused ? styles.focusedTab : undefined}
-                        className="h-[52px] flex-1 items-center gap-1"
+                        style={styles.tab}
                     >
-                        <View
-                            style={focused ? cardShadow : undefined}
-                            className={`h-[32px] w-[56px] items-center justify-center rounded-full ${focused ? "bg-brand-tint" : ""
-                                }`}
-                        >
+                        <View style={styles.pill}>
+                            {focused ? <View style={styles.highlight} /> : null}
+
                             <Icon
                                 name={tab.icon}
                                 size={24}
                                 color={focused ? colors.brandDark : colors.inkSecondary}
                             />
+
                             {route.name === "cart" && cartCount > 0 ? (
-                                <View className="absolute -top-0.5 left-8 h-5 w-5 items-center justify-center rounded-full bg-accent">
+                                <View style={styles.badge}>
                                     <AppText variant="caption" tone="onBrand">
                                         {cartCount > 9 ? "9+" : cartCount}
                                     </AppText>
                                 </View>
                             ) : null}
                         </View>
+
                         <AppText variant="caption" tone={focused ? "brand" : "secondary"}>
                             {tab.label}
                         </AppText>
@@ -87,7 +86,38 @@ export default function TabBar({
 }
 
 const styles = StyleSheet.create({
-    focusedTab: {
-        zIndex: 1,
+    tab: {
+        flex: 1,
+        height: 52,
+        alignItems: "center",
+        gap: 4,
+    },
+    pill: {
+        width: 56,
+        height: 32,
+        alignItems: "center",
+        justifyContent: "center",
+    },
+    highlight: {
+        position: "absolute",
+        top: 0,
+        right: 0,
+        bottom: 0,
+        left: 0,
+        borderRadius: 16,
+        backgroundColor: colors.brandTint,
+        ...cardShadow,
+    },
+    badge: {
+        position: "absolute",
+        top: -2,
+        left: 32,
+        width: 20,
+        height: 20,
+        borderRadius: 10,
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: colors.accent,
+        zIndex: 2,
     },
 });

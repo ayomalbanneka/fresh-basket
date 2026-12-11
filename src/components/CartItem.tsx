@@ -55,7 +55,12 @@ export default function CartItem({
                     <AppText variant="caption" tone="secondary">
                         {product.unit}
                     </AppText>
-                    <AppText variant="price">
+                    <AppText 
+                    variant="price"
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.75}
+                    >
                         {formatPrice(product.price * quantity)}
                     </AppText>
                 </View>

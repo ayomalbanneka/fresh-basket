@@ -48,7 +48,6 @@ export default function ProductCard({
                 accessible={false}
                 className="h-[136px] items-center justify-center overflow-hidden rounded-lg bg-subtle"
             >
-
                 <View className={unavailable ? "opacity-45" : ""}>{art}</View>
 
                 <FavouriteButton
@@ -64,44 +63,52 @@ export default function ProductCard({
                         </AppText>
                     </View>
                 ) : null}
-
             </Pressable>
 
             <Pressable
                 onPress={onPress}
                 accessibilityRole="button"
-                accessibilityLabel={`${name}, ${unit}. View details`}
-                className="gap-1">
+                accessibilityLabel={`${name}, ${unit}, ${price}. View details`}
+                className="gap-1"
+            >
                 <AppText
                     variant="bodyStrong"
                     tone={unavailable ? "secondary" : "primary"}
                     numberOfLines={2}
+                    className="min-h-[40px]"
                 >
                     {name}
                 </AppText>
-                <AppText variant="caption" tone="secondary">
+                <AppText variant="caption" tone="secondary" numberOfLines={1}>
                     {unit}
+                </AppText>
+                <AppText
+                    variant="price"
+                    tone={unavailable ? "secondary" : "primary"}
+                    numberOfLines={1}
+                >
+                    {price}
                 </AppText>
             </Pressable>
 
-            <View className="h-[44px] flex-row items-center justify-between">
-                <AppText variant="price" tone={unavailable ? "secondary" : "primary"}>
-                    {price}
-                </AppText>
-
+            <View className="h-[44px]">
                 {cart === "add" && (
                     <Pressable
                         onPress={onAdd}
                         accessibilityRole="button"
                         accessibilityLabel={`Add ${name} to cart`}
-                        className="h-[44px] w-[44px] items-center justify-center rounded-full bg-brand active:bg-brand-pressed"
+                        className="h-[44px] flex-row items-center justify-center gap-1 rounded-full bg-brand active:bg-brand-pressed"
                     >
                         <Icon name="plus" size={20} color={colors.white} />
+                        <AppText variant="buttonSmall" tone="onBrand">
+                            Add
+                        </AppText>
                     </Pressable>
                 )}
 
                 {cart === "added" && (
                     <QuantityStepper
+                        fill
                         quantity={quantity}
                         onIncrease={onIncrease}
                         onDecrease={onDecrease}
@@ -110,14 +117,16 @@ export default function ProductCard({
                 )}
 
                 {cart === "loading" && (
-                    <View className="h-[44px] w-[44px] items-center justify-center rounded-full bg-brand">
+                    <View className="h-[44px] items-center justify-center rounded-full bg-brand">
                         <ActivityIndicator color={colors.white} />
                     </View>
                 )}
 
                 {unavailable && (
-                    <View className="h-[44px] w-[44px] items-center justify-center rounded-full bg-disabled">
-                        <Icon name="plus" size={20} color={colors.inkDisabled} />
+                    <View className="h-[44px] items-center justify-center rounded-full bg-disabled">
+                        <AppText variant="buttonSmall" tone="disabled">
+                            Unavailable
+                        </AppText>
                     </View>
                 )}
             </View>
