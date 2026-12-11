@@ -20,6 +20,7 @@ type Props = {
     onDecrease: () => void;
     onRemove: () => void;
     className?: string;
+    onPress?: () => void;
 };
 
 export default function ProductCard({
@@ -36,12 +37,18 @@ export default function ProductCard({
     onDecrease,
     onRemove,
     className = "",
+    onPress,
 }: Props) {
     const unavailable = cart === "unavailable";
 
     return (
         <View className={`gap-3 ${className}`}>
-            <View className="h-[136px] items-center justify-center overflow-hidden rounded-lg bg-subtle">
+            <Pressable
+                onPress={onPress}
+                accessible={false}
+                className="h-[136px] items-center justify-center overflow-hidden rounded-lg bg-subtle"
+            >
+
                 <View className={unavailable ? "opacity-45" : ""}>{art}</View>
 
                 <FavouriteButton
@@ -57,9 +64,14 @@ export default function ProductCard({
                         </AppText>
                     </View>
                 ) : null}
-            </View>
 
-            <View className="gap-1">
+            </Pressable>
+
+            <Pressable
+                onPress={onPress}
+                accessibilityRole="button"
+                accessibilityLabel={`${name}, ${unit}. View details`}
+                className="gap-1">
                 <AppText
                     variant="bodyStrong"
                     tone={unavailable ? "secondary" : "primary"}
@@ -70,7 +82,7 @@ export default function ProductCard({
                 <AppText variant="caption" tone="secondary">
                     {unit}
                 </AppText>
-            </View>
+            </Pressable>
 
             <View className="h-[44px] flex-row items-center justify-between">
                 <AppText variant="price" tone={unavailable ? "secondary" : "primary"}>

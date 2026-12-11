@@ -9,4 +9,5 @@ export const colors = {
   inkDisabled: "#8A968E",
   danger: "#B3261E",
   accent: "#C8472A",
+  warning: "#8A5A00",
 } as const;

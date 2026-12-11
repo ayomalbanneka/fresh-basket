@@ -25,6 +25,7 @@ const tones = {
     danger: "text-danger",
     warning: "text-warning",
     info: "text-info",
+    accent: "text-accent",
 } as const;
 
 type Props = TextProps & {
