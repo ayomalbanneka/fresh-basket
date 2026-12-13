@@ -56,7 +56,7 @@ export default function RootLayout() {
             <Stack.Screen name="signup" />
           </Stack.Protected>
 
-          <Stack.Protected guard={signedIn}>
+          <Stack.Protected guard={signedIn} redirectTo="/splash">
             <Stack.Screen name="(tabs)" options={{ animation: "fade" }} />
             <Stack.Screen name="products" />
             <Stack.Screen name="product/[id]" />
